@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeTyper — Standalone AI Screenshot &amp; Auto-Typer</title>
+  <style>
+    :root {
+      --bg: #12121c;
+      --surface: #181825;
+      --card: #242436;
+      --border: #334155;
+      --text: #ebeef5;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --green-hover: #059669;
+      --blue: #6366f1;
+      --cyan: #0e7490;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header / Nav */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(24, 24, 37, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--blue);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+      background: radial-gradient(circle at top center, rgba(99, 102, 241, 0.16), transparent 60%);
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      line-height: 1.15;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 650px;
+      margin: 0 auto 30px;
+      font-size: 1.05rem;
+    }
+
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--green);
+      color: #06281e;
+    }
+
+    .btn-primary:hover { background: var(--green-hover); color: #fff; }
+
+    .btn-secondary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover { border-color: var(--blue); }
+
+    .meta-pills {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    /* Sections */
+    section { padding: 52px 0; }
+
+    .section-title {
+      font-size: 1.55rem;
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      margin-bottom: 28px;
+      font-size: 0.96rem;
+    }
+
+    /* Grid cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      font-size: 1.02rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Hotkeys table */
+    .hotkey-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .hotkey-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    kbd {
+      background: var(--card);
+      border: 1px solid #475569;
+      border-bottom-width: 3px;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: Consolas, monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .hotkey-desc strong {
+      display: block;
+      font-size: 0.94rem;
+    }
+
+    .hotkey-desc span {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    /* Steps */
+    .steps {
+      display: grid;
+      gap: 14px;
+    }
+
+    .step {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step h4 { margin-bottom: 4px; font-size: 1rem; }
+    .step p { color: var(--muted); font-size: 0.9rem; }
+
+    code {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 0.86em;
+      color: #a5b4fc;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span>CodeTyper</span>
+        <span class="brand-badge">Standalone .EXE</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#how-to-use">How to Use</a>
+        <a href="#hotkeys">Hotkeys</a>
+        <a href="#features">Features</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Capture, Solve &amp; Auto-Type Code in One Tiny <code>.exe</code></h1>
+        <p>
+          CodeTyper is a 40 KB standalone Windows utility that captures your screen, solves coding
+          problems with Gemini AI, and types code as real OS keystrokes into any editor or browser.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="CodeTyper.exe" download="CodeTyper.exe">
+            Download CodeTyper.exe (40 KB)
+          </a>
+          <a class="btn btn-secondary" href="#how-to-use">Read Quick Guide</a>
+        </div>
+        <div class="meta-pills">
+          <span class="pill">Windows 10 / 11</span>
+          <span class="pill">No Installer</span>
+          <span class="pill">No Extra DLLs</span>
+          <span class="pill">System Tray &amp; Global Hotkeys</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-to-use">
+      <div class="container">
+        <h2 class="section-title">How to Use CodeTyper</h2>
+        <p class="section-sub">Up and running in under 30 seconds — just download and double-click.</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div>
+              <h4>Run <code>CodeTyper.exe</code></h4>
+              <p>
+                Double-click <code>CodeTyper.exe</code>. No installation, Python, or Node.js is required.
+                If Windows SmartScreen prompts, click <em>More info &rarr; Run anyway</em>.
+              </p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">2</div>
+            <div>
+              <h4>Set Language &amp; API Key (Optional)</h4>
+              <p>
+                Choose your target language (<code>Auto (Screen)</code>, C++, Python, Java, C, JavaScript).
+                You can also paste your own Gemini API key in the <strong>Key</strong> box (stored in
+                <code>%AppData%\CodeTyper\gemini_key.txt</code>).
+              </p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">3</div>
+            <div>
+              <h4>Capture &amp; Solve with <code>F2</code> / <code>F6</code></h4>
+              <p>
+                Open the problem on your screen. Press <kbd>F2</kbd> to queue one or more screenshots
+                (useful if you need to scroll), then press <kbd>F6</kbd> to solve. Or just press <kbd>F6</kbd>
+                directly to capture and solve in one step.
+              </p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">4</div>
+            <div>
+              <h4>Focus Your Editor &amp; Press <code>F8</code></h4>
+              <p>
+                Click inside your target code editor or browser IDE, then press <kbd>F8</kbd> (or click
+                <strong>Start Typing</strong>). After the countdown, CodeTyper types every character with
+                natural human jitter. Press <kbd>F9</kbd> or <kbd>Esc</kbd> anytime to stop.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="hotkeys">
+      <div class="container">
+        <h2 class="section-title">Global Hotkeys</h2>
+        <p class="section-sub">Works from anywhere on Windows, even while CodeTyper is hidden in the tray.</p>
+
+        <div class="hotkey-list">
+          <div class="hotkey-item">
+            <kbd>F2</kbd>
+            <div class="hotkey-desc">
+              <strong>Add Screenshot (+ Shot)</strong>
+              <span>Queues the current screen for multi-part problems.</span>
+            </div>
+          </div>
+          <div class="hotkey-item">
+            <kbd>F6</kbd>
+            <div class="hotkey-desc">
+              <strong>Capture &amp; Solve</strong>
+              <span>Sends queued shots (or a fresh capture) to Gemini 2.5 Flash.</span>
+            </div>
+          </div>
+          <div class="hotkey-item">
+            <kbd>F7</kbd>
+            <div class="hotkey-desc">
+              <strong>Hide / Show Window</strong>
+              <span>Toggles visibility to the Windows system tray.</span>
+            </div>
+          </div>
+          <div class="hotkey-item">
+            <kbd>F8</kbd>
+            <div class="hotkey-desc">
+              <strong>Start / Pause / Resume Typing</strong>
+              <span>Types code via Win32 <code>SendInput</code> keystrokes.</span>
+            </div>
+          </div>
+          <div class="hotkey-item">
+            <kbd>F9</kbd>
+            <div class="hotkey-desc">
+              <strong>Stop Typing</strong>
+              <span>Immediately cancels the active typing job.</span>
+            </div>
+          </div>
+          <div class="hotkey-item">
+            <kbd>Esc</kbd>
+            <div class="hotkey-desc">
+              <strong>Emergency Abort</strong>
+              <span>Stops auto-typing instantly from any window.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <h2 class="section-title">Built-in Features</h2>
+        <p class="section-sub">Engineered to work reliably with modern web and desktop IDEs.</p>
+
+        <div class="grid">
+          <div class="card">
+            <h3>Real OS Keystrokes</h3>
+            <p>
+              Uses Win32 <code>SendInput</code> so keystrokes register in Monaco, CodeMirror, VS Code,
+              and browser-based coding platforms.
+            </p>
+          </div>
+          <div class="card">
+            <h3>IDE Auto-Indent Safe</h3>
+            <p>
+              Enable <strong>Ignore tabs</strong> and <strong>Strip leading spaces</strong> so editors
+              that auto-indent on Enter don't double-indent your code.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Human Typing Jitter</h3>
+            <p>
+              Adjustable delay (<code>2–100 ms</code> per character) with optional random jitter and a
+              configurable start countdown.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Session History</h3>
+            <p>
+              Keep conversation context across multiple solves so follow-up screenshots refine or extend
+              previous solutions.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      CodeTyper &mdash; Single-file Windows executable. Place <code>index.html</code> and <code>CodeTyper.exe</code> together to host anywhere.
+    </div>
+  </footer>
+</body>
+</html>
